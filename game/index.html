@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>RIMEWING — every minute in cloud ices her wings</title>
+<style>body{margin:0;background:#060d18;display:grid;place-items:center;height:100vh}canvas{max-width:100vw;max-height:100vh}</style></head>
+<body><canvas id="c" width="1280" height="800"></canvas>
+<script type="module">
+import { createWorld } from './src/world.js';
+import { createRenderer } from './src/render.js';
+import { stageShot } from './src/shots.js';
+const world = createWorld(); stageShot(new URLSearchParams(location.search).get('shot') || 'cover', world);
+const renderer = createRenderer(document.getElementById('c'));
+addEventListener('keydown', e => { const k=e.key.toLowerCase(); world.keys[k]=true;
+  if(k==='1')world.decide(1); if(k==='2')world.decide(2); world.navigate(k);
+  if(k==='shift')world.state.throttle=Math.min(1,world.state.throttle+0.06);
+  if(k==='control')world.state.throttle=Math.max(0.2,world.state.throttle-0.06); });
+addEventListener('keyup', e => { world.keys[e.key.toLowerCase()] = false; });
+addEventListener('mousemove', e => { world.state.x=(e.clientX/innerWidth-0.5)*1.4;
+  world.state.y=(e.clientY/innerHeight-0.5)*1.2; });
+addEventListener('click', e => { const fx=e.clientX/innerWidth, fy=e.clientY/innerHeight;
+  if(world.state.screen!=='fly' && fx>0.76 && fy>0.72) world.navigate('enter');
+  else if(world.state.screen==='fly' && fx<0.2&&fy>0.4&&fy<0.55) world.decide(fy<0.475?1:2); });
+let last=performance.now();
+(function frame(now){ world.step(Math.min(0.05,(now-last)/1000)); last=now;
+  renderer.draw(world.state); requestAnimationFrame(frame); })(last);
+</script></body></html>
